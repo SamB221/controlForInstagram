@@ -14,7 +14,10 @@
 
   "browser_specific_settings": {
     "gecko": {
-      "id": "extension@controlinsta.org"
+      "id": "extension@controlinsta.org",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
 

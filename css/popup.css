@@ -1,6 +1,8 @@
+/* Give desktop toolbar popups an intrinsic width during browser autosizing. */
+html, body { width: 360px; }
+
 body {
     margin: 0;
-    width: 332px;
     font: 16px Verdana, sans-serif;
 }
 
@@ -40,15 +42,9 @@ h1 {
 #toggles section + section { margin-top: 8px; }
 #inbox-note { font-size: 13px; padding: 6px 8px; }
 
-/* A desktop popup can be narrow even on a large screen. */
-@media (max-width: 331px) {
-    body { width: auto; }
-    .container { padding-inline: 12px; }
-}
-
 @media (hover: none) and (pointer: coarse) {
+    html, body { width: auto; }
     body {
-        width: auto;
         max-width: 540px;
         margin-inline: auto;
         padding: env(safe-area-inset-top) env(safe-area-inset-right)
@@ -61,7 +57,13 @@ h1 {
 }
 
 /* Keep the desktop popup footer secondary to the settings. */
-@media (hover: hover), (pointer: fine) {
+@media not all and (hover: none) and (pointer: coarse) {
+    .experimental { display: block; }
+    #manage { padding: 9px; }
+    footer { padding-bottom: 8px; }
+    #inbox-note { margin: 2px 0; padding: 4px 8px; }
+    .container:has(#inbox-note:not([hidden])) .setting { padding-block: 1px; }
+
     .coffee {
         min-height: 24px;
         padding: 2px 6px;

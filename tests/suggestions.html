@@ -1,4 +1,5 @@
 <!doctype html>
+<meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'self' 'unsafe-inline'">
 <link rel="stylesheet" href="../css/control.css">
 <main>
@@ -157,7 +158,8 @@ const restrictedFeatures = [];
     await Promise.resolve();
     const bottom = feed.scrollTop;
     feed.scrollTop -= 50;
-    check(feed.scrollTop === bottom - 50, 'scroll back up');
+    // Firefox reports fractional CSS pixels at some display scales.
+    check(Math.abs((bottom - feed.scrollTop) - 50) < 0.01, "scroll back up");
     check(visible(dialog) && visible(sidebar) && visible(footer), 'non-feed content stays visible');
     configure({hideSuggestedPosts:false});
     check(visible(group) && visible(spacer), 'restore full feed height');

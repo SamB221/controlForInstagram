@@ -1,10 +1,35 @@
-Permissions: storage
-This extension stores data locally in order to remember
-preferences across sessions. Data is not viewable or 
-stored by the extension creator.
+Control for Instagram Privacy Policy
+Last updated December 20, 2026
 
-Host Permissions: instagram.com/ 
-This extension needs the ability to access the URL of 
-pages on instagram.com in order to redirect the user 
-across the website based on user preferences. No 
-data is collected anywhere in this regard. 
+Control for Instagram saves only your on/off settings. The developer does
+not receive your settings or Instagram activity. The extension contains
+no analytics or tracking tools.
+
+Access to Instagram
+
+The extension runs on instagram.com and its subdomains. It reads the
+current page address and checks page elements, including navigation
+links, post labels, and media, to apply your settings. For example, it
+can hide suggested posts, pause hidden videos, or redirect you to your
+Instagram inbox.
+
+These checks happen in your browser. The extension does not save or sync
+your browsing history, posts, messages, or Instagram account details.
+
+Storage and browser sync
+
+The extension uses your browser's storage permission to remember which
+settings you turn on or off. It uses the browser's built-in sync storage
+so your preferences can carry over between sessions and devices.
+
+If your browser supports syncing extension settings and you enable it,
+your browser may send these preferences to its sync service and copy them
+to other devices signed in to the same browser account. Otherwise, the
+preferences stay in your local browser profile. You can change your
+preferences in the extension and manage sync in your browser settings.
+
+Optional support link
+
+If you select “Buy me a coffee,” your browser opens Buy Me a Coffee.
+That site's privacy policy applies to your visit. The extension does
+not send your settings or Instagram activity to the site.

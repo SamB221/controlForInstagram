@@ -3,7 +3,7 @@
 <output></output>
 <script>
 const checks = [];
-for (const [page, width] of ['popup','options'].flatMap(page => [280,320,332,375,430,768,844,1024].map(width => [page,width]))) {
+for (const [page, width] of ['popup','options'].flatMap(page => [204,280,320,332,360,375,430,768,844,1024].filter(width => page === "popup" || width >= 280).map(width => [page,width]))) {
     for (const mode of ['light','dark']) {
         const frame = document.createElement('iframe');
         frame.width = width;
@@ -19,6 +19,13 @@ for (const [page, width] of ['popup','options'].flatMap(page => [280,320,332,375
                 container.classList.add('active');
                 const style = frame.contentWindow.getComputedStyle(container);
                 const touch = frame.contentWindow.matchMedia('(hover: none) and (pointer: coarse)').matches;
+                const desktopPopup = page === 'popup' && !touch;
+                // Simulate a toolbar opening narrow, then sizing to its content.
+                if (desktopPopup) {
+                    frame.width = Math.max(width, doc.body.offsetWidth);
+                    doc.getElementById('inbox-note').hidden = false;
+                }
+                const viewport = Number(frame.width);
                 const toggle = rows[0].querySelector('.switch').getBoundingClientRect();
                 const label = rows[0].querySelector('.slidertext').getBoundingClientRect();
                 const tap = rows[0].querySelector('input');
@@ -28,18 +35,20 @@ for (const [page, width] of ['popup','options'].flatMap(page => [280,320,332,375
                 hit?.click();
                 const coffee = doc.querySelector('.coffee');
                 const button = coffee.getBoundingClientRect();
-                const subtle = page === 'popup' && frame.contentWindow.matchMedia('(hover: hover), (pointer: fine)').matches;
-                const valid = tap.checked && button.height >= (subtle ? 24 : touch ? 52 : 40) &&
+                const subtle = desktopPopup;
+                const popupFits = !desktopPopup || (doc.body.offsetWidth === 360 &&
+                    doc.body.offsetHeight <= 600 && rows.every(row => row.offsetHeight <= 42));
+                const valid = popupFits && tap.checked && button.height >= (subtle ? 24 : touch ? 52 : 40) &&
                     (!subtle || (button.height < 40 && frame.contentWindow.getComputedStyle(coffee).backgroundColor === 'rgba(0, 0, 0, 0)')) &&
-                    button.left >= 0 && button.right <= width &&
+                    button.left >= 0 && button.right <= viewport &&
                     coffee.href === 'https://buymeacoffee.com/sambardsley' &&
                     (touch ? toggle.height >= 48 && toggle.left > label.left :
                         toggle.height === 34 && toggle.left < label.left) &&
                      style.backgroundColor === expected &&
                     style.backgroundImage.includes('control_gradient') &&
-                    doc.documentElement.scrollWidth <= width && rows.length === (doc.getElementById('hideSidebar') ? 10 : 9) &&
+                    doc.documentElement.scrollWidth <= viewport && rows.length === (doc.getElementById('hideSidebar') ? 10 : 9) &&
                     rows.every((row,i) => !i || row.offsetTop >= rows[i-1].offsetTop + rows[i-1].offsetHeight);
-                resolve([page,width,mode,valid ? 'PASS' : 'FAIL'].join(' '));
+                resolve([page,width,mode,valid ? 'PASS' : 'FAIL ' + doc.body.offsetWidth + 'x' + doc.body.offsetHeight].join(' '));
             };
         }));
         document.body.append(frame);
