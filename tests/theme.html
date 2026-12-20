@@ -1,0 +1,49 @@
+<!doctype html>
+<title>Settings layout checks</title>
+<output></output>
+<script>
+const checks = [];
+for (const [page, width] of ['popup','options'].flatMap(page => [280,320,332,375,430,768,844,1024].map(width => [page,width]))) {
+    for (const mode of ['light','dark']) {
+        const frame = document.createElement('iframe');
+        frame.width = width;
+        frame.height = 1400;
+        frame.style.colorScheme = mode;
+        frame.src = '../' + page + '.html';
+        checks.push(new Promise(resolve => {
+            frame.onload = () => {
+                const doc = frame.contentDocument;
+                const container = doc.querySelector('.container');
+                const rows = [...doc.querySelectorAll('.setting')];
+                const expected = mode === 'dark' ? 'rgb(31, 34, 40)' : 'rgb(255, 255, 255)';
+                container.classList.add('active');
+                const style = frame.contentWindow.getComputedStyle(container);
+                const touch = frame.contentWindow.matchMedia('(hover: none) and (pointer: coarse)').matches;
+                const toggle = rows[0].querySelector('.switch').getBoundingClientRect();
+                const label = rows[0].querySelector('.slidertext').getBoundingClientRect();
+                const tap = rows[0].querySelector('input');
+                tap.disabled = false;
+                const bounds = rows[0].getBoundingClientRect();
+                const hit = doc.elementFromPoint(touch ? bounds.left + 8 : label.left + 4, touch ? bounds.bottom - 3 : label.top + 4);
+                hit?.click();
+                const coffee = doc.querySelector('.coffee');
+                const button = coffee.getBoundingClientRect();
+                const subtle = page === 'popup' && frame.contentWindow.matchMedia('(hover: hover), (pointer: fine)').matches;
+                const valid = tap.checked && button.height >= (subtle ? 24 : touch ? 52 : 40) &&
+                    (!subtle || (button.height < 40 && frame.contentWindow.getComputedStyle(coffee).backgroundColor === 'rgba(0, 0, 0, 0)')) &&
+                    button.left >= 0 && button.right <= width &&
+                    coffee.href === 'https://buymeacoffee.com/sambardsley' &&
+                    (touch ? toggle.height >= 48 && toggle.left > label.left :
+                        toggle.height === 34 && toggle.left < label.left) &&
+                     style.backgroundColor === expected &&
+                    style.backgroundImage.includes('control_gradient') &&
+                    doc.documentElement.scrollWidth <= width && rows.length === (doc.getElementById('hideSidebar') ? 10 : 9) &&
+                    rows.every((row,i) => !i || row.offsetTop >= rows[i-1].offsetTop + rows[i-1].offsetHeight);
+                resolve([page,width,mode,valid ? 'PASS' : 'FAIL'].join(' '));
+            };
+        }));
+        document.body.append(frame);
+    }
+}
+Promise.all(checks).then(results => document.querySelector('output').textContent = results.filter(r => r.includes('FAIL')).join(' / ') || results.length + ' layouts passed');
+</script>

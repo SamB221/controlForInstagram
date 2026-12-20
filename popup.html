@@ -1,43 +1,104 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <script src="js/popup.js"></script>
+        <title>Control for Instagram preferences</title>
+        <link rel="stylesheet" href="css/theme.css">
         <link rel="stylesheet" href="css/popup.css">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
     </head>
     <body>
         <div id=c1 class="container">
-            <h1 id="title">Preferences:</h1>
+            <h1 id="title">Preferences</h1>
             <div id=c2 class="formContainer">
-                <form>
-                    <label class="switch">
-                        <input type="checkbox" id="0" name="reels">
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label0" class="slidertext" for="0"> Remove reels</label><br>
-                    <label class="switch">
-                        <input type="checkbox" id="1" name="explore">  
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label1" class="slidertext" for="1"> Remove explore</label><br>
-                    <label class="switch">
-                        <input type="checkbox" id="2" name="inbox">  
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label2" class="slidertext" for="2"> Remove inbox</label><br>
-                    <label class="switch">
-                        <input type="checkbox" id="3" name="grayscale"">
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label3" class="slidertext" for="3"> Apply grayscale</label><br>
-                    <label class="switch">
-                        <input type="checkbox" id="4" name="inboxOnly"">
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label4" class="slidertext" for="4"> Inbox only</label>
-                </form> 
+                <form id="toggles">
+                    <section aria-labelledby="navigation">
+                        <h2 id="navigation">Navigation</h2>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="reels" name="reels">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="reels">Remove Reels</label>
+                        </div>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="explore" name="explore">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="explore">Remove Explore</label>
+                        </div>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="direct" name="direct">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="direct">Remove Inbox</label>
+                        </div>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="notifications" name="notifications">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="notifications">Remove Notifications</label>
+                        </div>
+                    </section>
+                    <section aria-labelledby="home">
+                        <h2 id="home">Home Feed</h2>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="hideStories" name="hideStories">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="hideStories">Hide Stories</label>
+                        </div>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="hidePosts" name="hidePosts">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="hidePosts">Hide Posts</label>
+                        </div>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="hideSuggestedPosts" name="hideSuggestedPosts">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="hideSuggestedPosts">Hide Suggested Posts &amp; Ads <small class="experimental">Experimental</small></label>
+                        </div>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="hideSidebar" name="hideSidebar">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="hideSidebar">Hide Suggested Profiles</label>
+                        </div>
+                    </section>
+                    <section aria-labelledby="focus">
+                        <h2 id="focus">Focus</h2>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="grayscale" name="grayscale">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="grayscale">Apply Grayscale</label>
+                        </div>
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="inboxOnly" name="inboxOnly" aria-describedby="inbox-note">
+                                <span class="slider"></span>
+                            </label>
+                            <label class="slidertext" for="inboxOnly">Inbox Only</label>
+                        </div>
+                        <p id="inbox-note" role="status" hidden>Inbox Only pauses Navigation and Home Feed. Your settings are saved.</p>
+                    </section>
+                </form>
             </div>
         </div>
-        <p id="footer">Control for Instagram</p>
+        <button id="manage" type="button">Open settings</button>
+        <footer><a class="coffee" href="https://buymeacoffee.com/sambardsley" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span> Buy me a coffee</a></footer>
+        <script src="js/settings.js"></script>
         <script src="js/options.js"></script>
     </body>
 </html>

@@ -1,0 +1,140 @@
+html.cfi-grayscale {
+    filter: grayscale(100%) !important;
+}
+
+html.cfi-blocked :is(main, [role="main"]) {
+    display: none !important;
+}
+
+.cfi-disabled {
+    display: none !important;
+}
+
+/* Homepage only. Keep post dialogs and the stories tray independent. */
+html.cfi-hide-posts :is(main, [role="main"]) :is(
+    article, [role="article"],
+    [role="feed"]:not(:has([aria-label="Stories" i], [data-pagelet*="StoriesTray"], li canvas, a[href^="/stories/"]))
+):not(dialog *, [role="dialog"] *) {
+    display: none !important;
+}
+
+/* Carousel controls can sit outside the scrolling list. Collapse their
+   shared wrapper without touching post carousels or the feed itself. */
+html.cfi-hide-stories :is(main, [role="main"]) :is(div, section):has(
+    [aria-label="Stories" i], [data-pagelet*="StoriesTray"],
+    :is(ul, [role="list"]) :is(li canvas, a[href^="/stories/"])
+):has(
+    > :is(button, [role="button"]),
+    > div > :is(button, [role="button"]),
+    [aria-label="Next" i], [aria-label="Previous" i]
+):not(
+    article, article *, [role="article"], [role="article"] *, [role="feed"],
+    dialog *, [role="dialog"] *, aside *,
+    :has(article, [role="article"], [role="feed"], aside, [role="complementary"],
+         a[href*="/explore/people"], img[src*="/illo-confirm-refresh-"])
+) {
+    display: none !important;
+}
+
+/* The desktop suggestions column sits alongside the feed. */
+html.cfi-hide-sidebar :is(main, [role="main"]) :is(
+    aside, [role="complementary"],
+    section > div + div:has(a[href*="/explore/people"]),
+    div:has(article) + div:has(a[href*="/explore/people"])
+):not(:has(article, [role="article"], [role="feed"]), article *, [role="dialog"] *) {
+    display: none !important;
+}
+
+/* Keep a measurable row for virtualized feeds that recycle offscreen posts. */
+:is(main, [role="main"]) :is(article, [role="article"]).cfi-filtered-post {
+    visibility: hidden !important;
+    height: 8px !important;
+    min-height: 8px !important;
+    max-height: 8px !important;
+    overflow: clip !important;
+    pointer-events: none !important;
+    padding-block: 0 !important;
+    margin-block: 0 !important;
+}
+
+:is(main, [role="main"]) :is(article, [role="article"]).cfi-filtered-post * {
+    visibility: hidden !important;
+}
+
+/* The recommendation-only section needs no per-post spacer. */
+:is(main, [role="main"]) .cfi-suggestion-heading,
+:is(main, [role="main"]) :is(article, [role="article"]).cfi-suggestion-tail {
+    display: none !important;
+}
+
+:is(main, [role="main"]) .cfi-suggestion-loader {
+    display: none !important;
+}
+
+:is(main, [role="main"]) .cfi-suggestion-note {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    padding: 12px 12px 20px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: inherit;
+    opacity: .72;
+}
+
+/* The caught-up card and recommendation heading are siblings outside articles. */
+html.cfi-hide-posts :is(main, [role="main"]) div:has(> div > div > img[src*="/illo-confirm-refresh-"]):not(dialog *, [role="dialog"] *),
+html.cfi-hide-posts :is(main, [role="main"]) div:has(> div > div > img[src*="/illo-confirm-refresh-"]) + div:has(h3, [role="heading"]):not(dialog *, [role="dialog"] *) {
+    display: none !important;
+}
+
+/* Mobile Home can render the swipe tray above main, without arrow buttons.
+   Match the tray itself, never a surrounding feed or a post carousel. */
+html.cfi-hide-stories :is(
+    [aria-label="Stories" i], [data-pagelet*="StoriesTray"],
+    :is(ul, [role="list"], [role="listbox"]):has(
+        a[href*="/stories/"], :is(li, [role="listitem"], [role="option"]) canvas
+    ),
+    :is(div, ul, section):has(> :is(button, [role="button"])[aria-label*="story" i]),
+    :is(div, ul, section):has(> :first-child [aria-label*="story" i]):has(> :nth-child(2) [aria-label*="story" i]),
+    div:has(> a[href*="/stories/"] ~ a[href*="/stories/"]),
+    div:has(> :first-child a[href*="/stories/"]):has(> :nth-child(2) a[href*="/stories/"]),
+    div:has(> :first-child canvas):has(> :nth-child(2) canvas):has(> :nth-child(3) canvas)
+):not(
+    main, [role="main"], [role="feed"], article, [role="article"],
+    :is(article, [role="article"], aside, nav, dialog, [role="dialog"], [role="complementary"]) *,
+    :has(article, [role="article"], main, [role="main"], [role="feed"], nav)
+) {
+    display: none !important;
+}
+
+/* Mobile reserves the tray height on a wrapper above the scrollable row.
+   Collapse story-only ancestors, stopping at the first shared container. */
+html.cfi-hide-stories :is(div, section):has(
+    :is(button, [role="button"])[aria-label*="story" i],
+    [aria-label="Stories" i], [data-pagelet*="StoriesTray"],
+    ul li canvas, [role="listitem"] canvas
+):not(
+    [role="main"], [role="feed"], [role="article"], [role="dialog"],
+    :is(article, [role="article"], aside, header, nav, dialog, [role="dialog"]) *,
+    :has(main, [role="main"], [role="feed"], article, [role="article"],
+         header, nav, [role="navigation"], footer, aside, [role="complementary"],
+         dialog, [role="dialog"], video, a[href*="/p/"], a[href*="/explore/people"],
+         img[src*="/illo-confirm-refresh-"])
+) {
+    display: none !important;
+}
+
+/* A virtualized list may keep tall wrappers and loading spacers below the
+   last post. Collapse later feed branches even as Instagram appends them.
+   Leave navigation, dialogs, footer and the desktop sidebar accessible. */
+:is(main, [role="main"]) :is(.cfi-suggestion-note, :has(.cfi-suggestion-note)) ~ :is(div, section, ul, [role="feed"]):not(
+    [role="dialog"], [role="navigation"], [role="complementary"], [role="contentinfo"],
+    :has(dialog, [role="dialog"], nav, [role="navigation"], footer, [role="contentinfo"],
+         aside, [role="complementary"], a[href*="/explore/people"])
+) {
+    display: none !important;
+}

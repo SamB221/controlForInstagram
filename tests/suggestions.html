@@ -1,0 +1,187 @@
+<!doctype html>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="../css/control.css">
+<main>
+<article><div><time></time><span>Suggested for you</span><svg aria-label="More options"></svg></div></article>
+<article><div><time></time><button>Follow</button><svg aria-label="More options"></svg></div><span>Suggested for you</span></article>
+</main>
+<output>Pending</output>
+<script>
+let configure;
+function watchSettings(fn) { configure = fn; }
+const restrictedFeatures = [];
+</script>
+<script src="../js/control.js"></script>
+<script>
+(async () => {
+    // Simulate the homepage in a local file.
+    filteringSuggestions = () => settings.hideSuggestedPosts && !settings.hidePosts;
+    const [suggested, regular] = document.querySelectorAll('article');
+    const hidden = post => getComputedStyle(post).visibility === 'hidden';
+    const check = (ok, message) => { if (!ok) throw Error(message); };
+    configure({hideSuggestedPosts:true});
+    check(hidden(suggested) && !hidden(regular), 'classification');
+    const late = suggested.cloneNode(true);
+    late.classList.remove('cfi-filtered-post');
+    const label = [...late.querySelectorAll('span')].find(el => el.textContent.trim() === 'Suggested for you' && !el.childElementCount);
+    label.textContent = '';
+    document.querySelector('main').append(late);
+    await Promise.resolve();
+    check(!hidden(late), 'missing label');
+    label.textContent = 'Suggested for you';
+    await Promise.resolve();
+    check(hidden(late), 'late label');
+    label.firstChild.data = 'Original audio';
+    await Promise.resolve();
+    check(!hidden(late), 'reused post');
+    configure({hideSuggestedPosts:false});
+    check(!hidden(suggested), 'restored');
+    // Simulate a feed with its own scrollport with native anchoring.
+    const feed = document.querySelector('main');
+    feed.style.cssText = 'height:400px;overflow:auto';
+    for (const post of feed.children) post.style.height = '600px';
+    feed.prepend(regular.cloneNode(true));
+    await Promise.resolve();
+    feed.scrollTop = 1250;
+    const top = regular.getBoundingClientRect().top;
+    configure({hideSuggestedPosts:true});
+    check(suggested.offsetHeight === 8, 'measurable hidden row');
+    check(regular.getBoundingClientRect().top === top && feed.scrollTop > 0, 'toggle while scrolling');
+    configure({hideSuggestedPosts:false});
+    check(feed.scrollTop === 1250, 'restore while scrolling');
+    configure({hideSuggestedPosts:true});
+    const preceding = feed.firstElementChild;
+    preceding.querySelector('div').append(label.cloneNode(true));
+    preceding.querySelector('div span').textContent = 'Suggested for you';
+    await Promise.resolve();
+    check(regular.getBoundingClientRect().top === top && feed.scrollTop > 0, 'late label above viewport');
+    for (let batch = 0; batch < 20; batch++) {
+        const next = regular.cloneNode(true);
+        const recommendation = suggested.cloneNode(true);
+        recommendation.classList.remove("cfi-filtered-post");
+        feed.append(recommendation, next);
+        await Promise.resolve();
+        feed.scrollTop = feed.scrollHeight;
+        check(hidden(recommendation) && !hidden(next) && next.getBoundingClientRect().top < 400, 'new batch ' + batch);
+    }
+    // Scroll slightly upward as a partially visible post gets its label.
+    // Also check pages that opt out of native scroll anchoring.
+    feed.style.overflowAnchor = 'none';
+    const first = regular.cloneNode(true);
+    const marker = document.createElement('span');
+    first.querySelector('div').append(marker);
+    feed.replaceChildren(first, regular, late);
+    await Promise.resolve();
+    feed.scrollTop = 460;
+    feed.scrollTop -= 10;
+    marker.textContent = 'Suggested for you';
+    await Promise.resolve();
+    check(hidden(first) && feed.scrollTop === 450, 'partial post snapped to top');
+
+    // Newly mounted rows were never visible at their unfiltered height.
+    const recycled = suggested.cloneNode(true);
+    recycled.classList.remove('cfi-filtered-post');
+    feed.scrollTop = 650;
+    feed.prepend(recycled);
+    await Promise.resolve();
+    check(hidden(recycled) && feed.scrollTop === 650, 'remounted post snapped to top');
+    const banner = document.createElement('div');
+    banner.innerHTML = `<div><div><span>You're all caught up</span></div>
+        <div><div><div><h3 dir="auto">Suggested Posts</h3></div></div></div></div>`;
+    const heading = banner.querySelector('h3');
+    const tail = regular.cloneNode(true);
+    const group = document.createElement('div');
+    group.append(tail);
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    dialog.append(regular.cloneNode(true));
+    feed.replaceChildren(regular, suggested, banner, group, dialog);
+    await Promise.resolve();
+    const visible = node => node.getClientRects().length > 0;
+    check(visible(regular) && hidden(suggested), 'mixed feed above heading');
+    check(visible(banner.querySelector('span')) && !visible(heading), 'caught up message');
+    check(!visible(tail) && visible(dialog.firstChild), 'unlabeled post and dialog');
+    group.append(regular.cloneNode(true));
+    await Promise.resolve();
+    check(!visible(group.lastChild), 'late unlabeled post');
+    const spinner = document.createElement('div');
+    spinner.setAttribute('role', 'progressbar');
+    const otherSpinner = spinner.cloneNode();
+    dialog.append(otherSpinner);
+    feed.append(spinner);
+    await Promise.resolve();
+    const note = banner.querySelector('.cfi-suggestion-note');
+    check(visible(note) && !visible(spinner) && visible(otherSpinner), 'feed loading indicator');
+    configure({hideSuggestedPosts:false});
+    check(!note.isConnected && visible(spinner), 'restore spinner');
+    check(visible(heading) && visible(tail), 'restore suggested section');
+    configure({hideSuggestedPosts:true});
+    heading.remove();
+    await Promise.resolve();
+    check(!visible(tail), 'caught-up notice without heading');
+    banner.remove();
+    await Promise.resolve();
+    check(visible(tail), 'removed cutoff');
+    const mobile = document.createElement('div');
+    mobile.innerHTML = '<div role="feed"><span>You’re all caught up</span></div>';
+    group.setAttribute('role', 'feed');
+    feed.insertBefore(mobile, group);
+    await Promise.resolve();
+    check(!visible(tail) && visible(regular), 'separate mobile feed');
+    // Virtualized lists can reserve space even when every article is hidden.
+    group.style.minHeight = '3000px';
+    dialog.style.position = 'fixed';
+    const spacer = document.createElement('div');
+    spacer.style.height = '1500px';
+    const sidebar = document.createElement('div');
+    sidebar.setAttribute('role', 'complementary');
+    sidebar.style.position = 'fixed';
+    const footer = document.createElement('div');
+    footer.innerHTML = '<footer>Footer</footer>';
+    footer.style.position = 'fixed';
+    feed.append(spacer, sidebar, footer);
+    await Promise.resolve();
+    const end = mobile.querySelector('.cfi-suggestion-note');
+    feed.scrollTop = feed.scrollHeight;
+    check(Math.abs(end.getBoundingClientRect().bottom - feed.getBoundingClientRect().bottom) < 2,
+        'scroll extends past notice');
+    const copy = mobile.cloneNode(true);
+    const nextHeading = document.createElement('h3');
+    nextHeading.textContent = 'Suggested Posts';
+    feed.append(copy, nextHeading);
+    await Promise.resolve();
+    check(feed.querySelectorAll('.cfi-suggestion-note').length === 1 &&
+        mobile.contains(end) && visible(end) && !visible(copy), 'single stable cutoff');
+    copy.remove();
+    nextHeading.remove();
+    await Promise.resolve();
+    const bottom = feed.scrollTop;
+    feed.scrollTop -= 50;
+    check(feed.scrollTop === bottom - 50, 'scroll back up');
+    check(visible(dialog) && visible(sidebar) && visible(footer), 'non-feed content stays visible');
+    configure({hideSuggestedPosts:false});
+    check(visible(group) && visible(spacer), 'restore full feed height');
+    configure({hideSuggestedPosts:true});
+    mobile.querySelector('span').textContent = 'Welcome';
+    await Promise.resolve();
+    check(visible(tail) && visible(spacer), 'reused mobile marker');
+    const ad = document.createElement('article');
+    ad.innerHTML = '<div><a href="/brand/"><span>Brand</span></a><div>Ad</div><svg aria-label="More options"></svg></div>';
+    const normal = document.createElement('article');
+    normal.innerHTML = '<header><a href="/ad/"><span>Ad</span></a></header><span>Sponsored</span>';
+    feed.replaceChildren(ad, normal);
+    await Promise.resolve();
+    check(hidden(ad) && !hidden(normal), 'timestamp-free ad vs username and caption');
+    ad.querySelector('div div').textContent = 'Sponsored';
+    await Promise.resolve();
+    check(hidden(ad), 'sponsored label');
+    ad.querySelector('div div').textContent = 'Adventure';
+    await Promise.resolve();
+    check(!hidden(ad), 'recycled ad');
+    ad.querySelector('div div').textContent = 'Ad';
+    await Promise.resolve();
+    configure({hideSuggestedPosts:false});
+    check(!hidden(ad), 'combined toggle restores ads');
+    document.querySelector('output').textContent = 'PASS';
+})().catch(error => document.querySelector('output').textContent = error.message);
+</script>

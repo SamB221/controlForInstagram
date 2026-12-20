@@ -1,0 +1,69 @@
+<!doctype html>
+<link rel="stylesheet" href="../css/control.css">
+<title>Homepage filter checks</title>
+<div id="swipe"><div><canvas></canvas></div><div><canvas></canvas></div><div><canvas></canvas></div></div>
+<div id="links"><a href="/stories/a/">A</a><a href="/stories/b/">B</a></div>
+<div id="reserved" style="height:124px"><div style="overflow:auto;padding:8px"><div id="buttons"><button aria-label="Your story"></button><div role="button" aria-label="View story"></div></div></div></div>
+<main>
+  <section>
+    <div>
+      <div role="feed">
+        <div id="tray" style="height:120px">
+          <button id="previous" aria-label="Previous"></button>
+          <div><ul id="stories"><li><canvas></canvas></li></ul></div>
+          <div><button id="next" aria-label="Next"></button></div>
+        </div>
+        <article id="posts">Feed post<button id="postArrow" aria-label="Next"></button></article>
+        <div><div>
+          <div id="caught"><div><div><img src="/images/instagram/xig/web/illo-confirm-refresh-light.png" alt=""></div>
+            <div>You're all caught up</div></div></div>
+          <div id="suggestions"><div><div><h3>Suggested Posts</h3></div></div></div>
+        </div></div>
+      </div>
+    </div>
+    <div id="sidebar"><a href="/explore/people/">Suggested profiles</a></div>
+  </section>
+  <div role="dialog"><article id="modal">Opened post</article></div>
+</main>
+<output></output>
+<script>
+const failures = [];
+for (const tag of ['a', 'button']) {
+    const shortcut = document.createElement(tag);
+    shortcut.textContent = 'Navigation shortcut';
+    document.body.append(shortcut);
+    shortcut.classList.add('cfi-disabled');
+    if (shortcut.getClientRects().length) failures.push(tag + ' still occupies space');
+    shortcut.classList.remove('cfi-disabled');
+    if (!shortcut.getClientRects().length) failures.push(tag + ' not restored');
+    shortcut.remove();
+}
+const names = ['stories', 'posts', 'sidebar'];
+for (const layout of ['native', 'roles']) {
+if (layout === 'roles') {
+    for (const node of document.querySelectorAll('main, article')) {
+        const replacement = document.createElement('div');
+        replacement.setAttribute('role', node.localName);
+        replacement.id = node.id;
+        replacement.append(...node.childNodes);
+        node.replaceWith(replacement);
+    }
+}
+for (let mask = 0; mask < 8; mask++) {
+    names.forEach((name, i) => document.documentElement.classList.toggle('cfi-hide-' + name, !!(mask & (1 << i))));
+    for (const id of ['tray', 'previous', 'next', 'swipe', 'links', 'buttons', 'reserved']) {
+        const hidden = !document.getElementById(id).getClientRects().length;
+        if (hidden !== !!(mask & 1)) failures.push(id + ' at ' + mask);
+    }
+    for (const id of ['caught', 'suggestions', 'postArrow']) {
+        const hidden = !document.getElementById(id).getClientRects().length;
+        if (hidden !== !!(mask & 2)) failures.push(id + ' at ' + mask);
+    }
+    [...names, 'modal'].forEach((name, i) => {
+        const hidden = !document.getElementById(name).getClientRects().length;
+        if (hidden !== !!(mask & (1 << i))) failures.push(name + ' at ' + mask);
+    });
+}
+}
+document.querySelector('output').textContent = failures.length ? failures.join(', ') : 'All 16 combinations passed';
+</script>

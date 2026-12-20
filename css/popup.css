@@ -1,114 +1,83 @@
-:root {
-    --grad1: #272727;
-    --grad2: #272727; 
-    --grad3: #272727;
-}
-
-h1 {
-    text-align: center;
-    font-size: 33px;
-    margin-bottom: 15px;
-    background: linear-gradient(to right, var(--grad1), var(--grad2), var(--grad3)); 
-    -webkit-text-fill-color: transparent; 
-    -webkit-background-clip: text; 
-    background-clip: text;
+body {
+    margin: 0;
+    width: 332px;
+    font: 16px Verdana, sans-serif;
 }
 
 .container {
-    width: 300px;
-    height: 300px;
-
-    background-image: url("../icons/control_grey.svg");
+    padding: 12px 20px 6px;
     background-repeat: no-repeat;
-    background-position: 80px 10px; 
+    background-position: 80px 10px;
 }
 
-.formContainer {
+h1 {
+    font-size: 27px;
+    text-align: center;
+    margin: 0 0 8px;
+}
+
+.setting {
     display: flex;
+    gap: 14px;
     align-items: center;
-    justify-content: center;
-    font-size: 19px;
-    font-weight: 500;
+    padding: 2px 0;
 }
 
-#footer {
-    bottom: 0%;
-    margin-left: 8px;
-    position: fixed;
-    font-size: 10px;
+#manage {
+    width: 100%;
+    padding: 14px;
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-top: 1px solid var(--track);
+    outline-offset: -4px;
 }
 
-body {
-    margin: 0;
-    font-family: Verdana, sans-serif;
-    width: 300px;
-    height: 320px;
+#manage:hover { text-decoration: underline; }
+
+#toggles section + section { margin-top: 8px; }
+#inbox-note { font-size: 13px; padding: 6px 8px; }
+
+/* A desktop popup can be narrow even on a large screen. */
+@media (max-width: 331px) {
+    body { width: auto; }
+    .container { padding-inline: 12px; }
 }
 
-.switch {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 34px;
-    margin-bottom: 10px;
-}
-  
-.switch input { 
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-  
-.slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 34px;
-    background-color: #ccc;
-    -webkit-transition: .3s;
-    transition: .3s;
-}
-  
-.slider:before {
-    position: absolute;
-    content: "";
-    height: 26px;
-    width: 26px;
-    left: 4px;
-    bottom: 4px;
-    border-radius: 50%;
-    background-color: white;
-    -webkit-transition: .3s;
-    transition: .3s;
-}
-  
-input:checked + .slider {
-    background-color: #fcb045ff;
-}
-  
-input:focus + .slider {
-    box-shadow: 0 0 1px #fcb045ff;
-}
-  
-input:checked + .slider:before {
-    -webkit-transform: translateX(26px);
-    -ms-transform: translateX(26px);
-    transform: translateX(26px);
+@media (hover: none) and (pointer: coarse) {
+    body {
+        width: auto;
+        max-width: 540px;
+        margin-inline: auto;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+            env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .container { padding-inline: clamp(12px, 5vw, 24px); }
+    .setting { flex-direction: row-reverse; justify-content: space-between; gap: 10px; }
+    .slidertext { line-height: 1.4; }
+    #manage { min-height: 48px; font-size: 1rem; }
 }
 
-@media only screen and (max-device-width: 768px) {
-    .container {
-        width: 100%;
-        max-width: none;  /* Remove the max-width constraint */
-        padding-left: 50px;  /* Optional: Add padding if you want some space on the left */
-        padding-right: 50px;  /* Optional: Add padding if you want some space on the right */
-        overflow: visible;  /* Allow content to spill out */
+/* Keep the desktop popup footer secondary to the settings. */
+@media (hover: hover), (pointer: fine) {
+    .coffee {
+        min-height: 24px;
+        padding: 2px 6px;
+        gap: 5px;
+        background: transparent;
+        box-shadow: none;
+        color: color-mix(in srgb, var(--text) 78%, var(--surface));
+        font-size: 13px;
+        font-weight: normal;
     }
 
-    .formContainer {
-        font-size: 21px;
+    .coffee span { font-size: 1em; }
+    .coffee:hover, .coffee:focus-visible {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
     }
+    .coffee:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 }
